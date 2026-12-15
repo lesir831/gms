@@ -1,0 +1,16 @@
+# Swift Package Manager & Xcode
+.build/
+.swiftpm/
+build/
+DerivedData/
+*.xcodeproj
+*.xcworkspace
+xcuserdata/
+
+# macOS metadata
+.DS_Store
+*.swp
+*~
+
+# Icon exploration drafts (only Resources/AppIcon.* are shipped)
+Design/IconStudies/

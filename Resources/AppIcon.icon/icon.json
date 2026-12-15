@@ -1,0 +1,147 @@
+{
+  "features": [
+    "refractivity"
+  ],
+  "fill-specializations": [
+    {
+      "value": {
+        "linear-gradient": [
+          "extended-srgb:0.854902,0.980392,0.062745,1.000000",
+          "extended-srgb:0.639216,0.980392,0.098039,1.000000"
+        ]
+      }
+    },
+    {
+      "appearance": "dark",
+      "value": {
+        "linear-gradient": [
+          "extended-srgb:0.105882,0.223529,0.211765,1.000000",
+          "extended-srgb:0.027451,0.156863,0.149020,1.000000"
+        ]
+      }
+    }
+  ],
+  "groups": [
+    {
+      "name": "Command",
+      "layers": [
+        {
+          "name": "Prompt",
+          "image-name": "Prompt.svg",
+          "glass": false,
+          "fill-specializations": [
+            {
+              "appearance": "dark",
+              "value": {
+                "solid": "extended-srgb:0.815686,1.000000,0.282353,1.000000"
+              }
+            },
+            {
+              "appearance": "tinted",
+              "value": {
+                "solid": "gray:0.015000,1.000000"
+              }
+            }
+          ]
+        }
+      ],
+      "shadow": {
+        "kind": "neutral",
+        "opacity": 0
+      },
+      "translucency": {
+        "enabled": false,
+        "value": 0
+      },
+      "specular": false
+    },
+    {
+      "name": "Console",
+      "layers": [
+        {
+          "name": "Chassis",
+          "image-name": "Chassis.svg",
+          "fill-specializations": [
+            {
+              "appearance": "dark",
+              "value": {
+                "linear-gradient": [
+                  "extended-srgb:0.929412,1.000000,0.458824,1.000000",
+                  "extended-srgb:0.666667,0.984314,0.176471,1.000000"
+                ]
+              }
+            },
+            {
+              "appearance": "tinted",
+              "value": {
+                "solid": "gray:0.015000,1.000000"
+              }
+            }
+          ],
+          "glass-specializations": [
+            {
+              "value": true
+            },
+            {
+              "appearance": "tinted",
+              "value": false
+            }
+          ]
+        }
+      ],
+      "shadow": {
+        "kind": "neutral",
+        "opacity": 0.15
+      },
+      "translucency": {
+        "enabled": true,
+        "value": 0.018
+      },
+      "specular": false,
+      "refractivity": {
+        "enabled": true,
+        "depth": 0.105,
+        "strength": 0.14
+      }
+    },
+    {
+      "name": "Lime",
+      "layers": [
+        {
+          "name": "Citron",
+          "image-name": "Citron.svg",
+          "glass": false,
+          "fill-specializations": [
+            {
+              "appearance": "dark",
+              "value": {
+                "linear-gradient": [
+                  "extended-srgb:0.078431,0.239216,0.200000,1.000000",
+                  "extended-srgb:0.027451,0.121569,0.098039,1.000000"
+                ]
+              }
+            },
+            {
+              "appearance": "tinted",
+              "value": {
+                "solid": "gray:0.860000,1.000000"
+              }
+            }
+          ]
+        }
+      ],
+      "shadow": {
+        "kind": "neutral",
+        "opacity": 0
+      },
+      "translucency": {
+        "enabled": false,
+        "value": 0
+      },
+      "specular": false
+    }
+  ],
+  "supported-platforms": {
+    "squares": "shared"
+  }
+}

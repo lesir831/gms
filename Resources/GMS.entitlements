@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<!--
+  Intentionally omits restricted entitlements such as keychain-access-groups so
+  locally signed/ad-hoc builds launch cleanly without macOS AMFI SIGKILL when no
+  embedded.provisionprofile is present. To include keychain-access-groups with a
+  provisioning profile, pass PROVISIONING_PROFILE and KEYCHAIN_ACCESS_GROUP to
+  scripts/build_bundle.sh.
+-->
+<dict>
+	<key>com.apple.security.app-sandbox</key>
+	<false/>
+</dict>
+</plist>

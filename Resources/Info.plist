@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleDevelopmentRegion</key>
+	<string>zh_CN</string>
+	<key>CFBundleDisplayName</key>
+	<string>GMS</string>
+	<key>CFBundleExecutable</key>
+	<string>GMSDaemon</string>
+	<key>CFBundleIconFile</key>
+	<string>AppIcon</string>
+	<key>CFBundleIconName</key>
+	<string>AppIcon</string>
+	<key>CFBundleIdentifier</key>
+	<string>net.lesir.gms</string>
+	<key>CFBundleInfoDictionaryVersion</key>
+	<string>6.0</string>
+	<key>CFBundleLocalizations</key>
+	<array>
+		<string>zh-Hans</string>
+		<string>en</string>
+	</array>
+	<key>CFBundleName</key>
+	<string>GMS</string>
+	<key>CFBundlePackageType</key>
+	<string>APPL</string>
+	<key>CFBundleShortVersionString</key>
+	<string>1.0.0</string>
+	<key>CFBundleVersion</key>
+	<string>100</string>
+	<key>LSMinimumSystemVersion</key>
+	<string>14.0</string>
+	<key>LSUIElement</key>
+	<true/>
+	<key>NSAccessibilityUsageDescription</key>
+	<string>GMS 需要「辅助功能」权限，以便在您授权远程任务时自动解锁电脑、将应用窗口移至后台虚拟屏幕，并在本机黑屏保护期间防止误操作。</string>
+	<key>NSAppleEventsUsageDescription</key>
+	<string>GMS 需要此权限，以便在远程任务期间协助打开和调整应用窗口。</string>
+	<key>NSHighResolutionCapable</key>
+	<true/>
+	<key>NSPrincipalClass</key>
+	<string>NSApplication</string>
+	<key>NSScreenCaptureUsageDescription</key>
+	<string>GMS 需要屏幕录制权限，用于任务按需将共享虚拟屏截图保存至本机，以及在控制中心打开或检测状态时定期对可见应用窗口做 16×16 微型采样（检测用小图不会保留或上传，也不会持续录屏）。</string>
+</dict>
+</plist>

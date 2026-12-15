@@ -1,0 +1,4 @@
+module CPrivateBridge {
+    header "CPrivateBridge.h"
+    export *
+}
