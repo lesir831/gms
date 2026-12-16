@@ -1,6 +1,14 @@
-# GMS · Give Me Screen
-
-中文 | [English](README.en.md)
+<div align="center">
+  <img src="docs/assets/app-icon.png" alt="GMS App Icon" width="112" height="112" />
+  <h1>GMS · Give Me Screen</h1>
+  <p>面向 SSH、自动化脚本与 AI 智能体的 macOS 共享虚拟桌面与物理屏黑屏隐私保护工具</p>
+  <p>
+    <a href="https://github.com/lesir831/gms/releases/latest"><img src="https://img.shields.io/github/v/release/lesir831/gms?style=flat-square" alt="Release" /></a>
+    <img src="https://img.shields.io/badge/macOS-14.0%2B-000000?style=flat-square&logo=apple&logoColor=white" alt="macOS 14.0+" />
+    <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-blue?style=flat-square" alt="MIT License" /></a>
+  </p>
+  <p>中文 | <a href="README.en.md">English</a></p>
+</div>
 
 **GMS（Give Me Screen）** 是一款面向 macOS 的共享桌面与隐私保护工具，适用于 SSH 远程会话、自动化脚本与 AI 智能体。它可以在本机物理屏幕保持黑屏隐私保护的前提下，按需唤醒并解锁当前已登录的 macOS 图形会话，创建独立的 HiDPI 虚拟显示器供远程 GUI 任务共享使用，并在任务结束、进程退出、租约到期或本机休眠时自动清理并锁屏。
 
@@ -151,3 +159,7 @@ python3 scripts/test_tui.py
 ```
 
 `scripts/test_tui.py` 在隔离的临时主目录与真实 PTY 中验证终端渲染、颜色策略、JSON 输出及隐藏密码输入（在提交前取消）。真实系统授权、钥匙串写入、自动解锁与物理屏接管需在本机图形会话中单独验证。
+
+## 开源协议
+
+本项目基于 [MIT License](LICENSE) 开源。

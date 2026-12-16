@@ -1,6 +1,14 @@
-# GMS · Give Me Screen
-
-[中文](README.md) | English
+<div align="center">
+  <img src="docs/assets/app-icon.png" alt="GMS App Icon" width="112" height="112" />
+  <h1>GMS · Give Me Screen</h1>
+  <p>Shared macOS virtual desktop & physical privacy curtain for SSH sessions, automation scripts, and AI agents</p>
+  <p>
+    <a href="https://github.com/lesir831/gms/releases/latest"><img src="https://img.shields.io/github/v/release/lesir831/gms?style=flat-square" alt="Release" /></a>
+    <img src="https://img.shields.io/badge/macOS-14.0%2B-000000?style=flat-square&logo=apple&logoColor=white" alt="macOS 14.0+" />
+    <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-blue?style=flat-square" alt="MIT License" /></a>
+  </p>
+  <p><a href="README.md">中文</a> | English</p>
+</div>
 
 **GMS (Give Me Screen)** is a macOS shared-desktop and privacy-curtain utility for SSH sessions, automation scripts, and AI agents. It wakes and unlocks an already logged-in macOS graphical session on demand, creates an isolated HiDPI virtual display shared by remote GUI tasks, covers all physical monitors with a privacy curtain, and automatically tears down and locks the screen when tasks finish, watched processes exit, leases expire, or the Mac goes to sleep.
 
@@ -151,3 +159,7 @@ python3 scripts/test_tui.py
 ```
 
 `scripts/test_tui.py` exercises terminal rendering, color handling, single-line JSON output, and the hidden password prompt (cancelling before submission) inside an isolated temporary home directory. Real TCC permission grants, Keychain writes, screen unlock, and local takeover should be verified manually in a live macOS desktop session.
+
+## License
+
+This project is licensed under the [MIT License](LICENSE).
