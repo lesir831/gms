@@ -203,21 +203,25 @@ final class BridgeAndCLITests: XCTestCase {
             return XCTFail("Expected acquire payload, got \(acqRes.stdout)")
         }
         XCTAssertEqual(acq.virtualDisplayId, 99)
+        XCTAssertEqual(acq.taskName, "核对 Safari 页面")
+        XCTAssertEqual(acq.agentId, "Codex")
 
         let second = try runProcess(
             executable: macGUIBinary.path,
             arguments: ["acquire", "--format=json", "--socket", socketPath],
-            environment: ["MAC_GUI_TASK": "检查日历", "CODEX_THREAD_ID": "calendar-thread"]
+            environment: ["MAC_GUI_TASK": "检查日历", "ANTIGRAVITY_AGENT": "1"]
         )
         XCTAssertEqual(second.status, 0, second.stdout)
         guard case let .acquire(calendar) = try IPCJSON.decodeLine(IPCResponse.self, from: second.stdout) else {
             return XCTFail("Expected second lease")
         }
         XCTAssertNotEqual(acq.leaseId, calendar.leaseId)
+        XCTAssertEqual(calendar.agentId, "agy")
         let activeStatus = try runProcess(executable: macGUIBinary.path, arguments: ["status", "--socket", socketPath])
-        for text in ["已解锁", "活动任务　2 项", "核对 Safari 页面", "codex/review", "检查日历", "Codex/calendar-thread"] {
+        for text in ["已解锁", "活动任务　2 项", "核对 Safari 页面", "Codex", "检查日历", "agy"] {
             XCTAssertTrue(activeStatus.stdout.contains(text), activeStatus.stdout)
         }
+        XCTAssertFalse(activeStatus.stdout.contains("codex/review"), activeStatus.stdout)
         let closeSecond = try runProcess(
             executable: macGUIBinary.path,
             arguments: ["release", "--socket", socketPath, "--lease-id", calendar.leaseId]
@@ -229,7 +233,7 @@ final class BridgeAndCLITests: XCTestCase {
         // A wrapper may enter and leave the existing desktop without ending its peer's lease.
         let wrappedStatus = try runProcess(
             executable: wrapperScript,
-            arguments: ["--task", "检查提醒事项", "--agent", "agent/reminders", "--",
+            arguments: ["--task", "检查提醒事项", "--agent", "claude-code", "--",
                         macGUIBinary.path, "status", "-format", "json"],
             environment: env
         )
@@ -238,7 +242,7 @@ final class BridgeAndCLITests: XCTestCase {
             return XCTFail("Expected shared status")
         }
         XCTAssertEqual(shared.activeLeases.count, 2)
-        XCTAssertTrue(shared.activeLeases.contains { $0.taskName == "检查提醒事项" && $0.agentId == "agent/reminders" })
+        XCTAssertTrue(shared.activeLeases.contains { $0.taskName == "检查提醒事项" && $0.agentId == "Claude Code" })
         XCTAssertEqual(locker.lockScreenCallCount, 0)
 
         let hbRes = try runProcess(
@@ -287,6 +291,15 @@ final class BridgeAndCLITests: XCTestCase {
         XCTAssertTrue(missingSockRes.stderr.contains("无法连接桌面服务"))
         XCTAssertTrue(missingSockRes.stderr.contains("ERR_DAEMON_UNAVAILABLE"))
 
+        // Missing --task must fail fast with usage error (exit 2), never auto-fabricating a PID name.
+        let missingTaskRes = try runProcess(
+            executable: macGUIBinary.path,
+            arguments: ["acquire", "--socket", socketPath, "-format", "json"],
+            environment: ["CODEX_THREAD_ID": "t-1"]
+        )
+        XCTAssertEqual(missingTaskRes.status, 2)
+        XCTAssertEqual(try IPCJSON.decodeLine(IPCResponse.self, from: missingTaskRes.stdout).errorCode, .invalidRequest)
+
         let invalidName = try runProcess(executable: macGUIBinary.path, arguments: [
             "acquire", "--socket", socketPath, "-format", "json", "--task", "two\nlines"
         ])
@@ -294,10 +307,20 @@ final class BridgeAndCLITests: XCTestCase {
         XCTAssertTrue(invalidName.stderr.isEmpty)
         XCTAssertEqual(try IPCJSON.decodeLine(IPCResponse.self, from: invalidName.stdout).errorCode, .invalidRequest)
 
+        // `with-mac-gui.sh` also requires --task (or GMS_TASK / MAC_GUI_TASK).
+        let missingWrapTask = try runProcess(
+            executable: wrapperScript,
+            arguments: ["/bin/echo", "should-require-task"],
+            environment: env
+        )
+        XCTAssertEqual(missingWrapTask.status, 2)
+        XCTAssertTrue(missingWrapTask.stdout.isEmpty)
+        XCTAssertTrue(missingWrapTask.stderr.contains("--task"))
+
         // 4. `with-mac-gui.sh` wrapper integration (exit 0 case)
         let okWrapRes = try runProcess(
             executable: wrapperScript,
-            arguments: ["/bin/echo", "wrapped-ok"],
+            arguments: ["--task", "输出验证文本", "--", "/bin/echo", "wrapped-ok"],
             environment: env
         )
         XCTAssertEqual(okWrapRes.status, 0, "with-mac-gui.sh failed: \(okWrapRes.stderr)")
@@ -311,7 +334,7 @@ final class BridgeAndCLITests: XCTestCase {
         // 5. `with-mac-gui.sh` wrapper integration (non-zero child failure STILL releases & locks!)
         let failWrapRes = try runProcess(
             executable: wrapperScript,
-            arguments: ["/bin/sh", "-c", "exit 42"],
+            arguments: ["--task", "验证失败退出清理", "--", "/bin/sh", "-c", "exit 42"],
             environment: env
         )
         XCTAssertEqual(failWrapRes.status, 42, "with-mac-gui.sh must preserve failing child exit code")
@@ -322,7 +345,7 @@ final class BridgeAndCLITests: XCTestCase {
         // A lease already closed by the wrapped command must never be force-released again.
         let staleWrap = try runProcess(
             executable: wrapperScript,
-            arguments: [macGUIBinary.path, "release", "--force"],
+            arguments: ["--task", "测试提前强制释放", "--", macGUIBinary.path, "release", "--force"],
             environment: env
         )
         XCTAssertNotEqual(staleWrap.status, 0)
@@ -330,7 +353,11 @@ final class BridgeAndCLITests: XCTestCase {
         XCTAssertEqual(locker.lockScreenCallCount, 4)
 
         session.onConsole = false
-        let unavailable = try runProcess(executable: wrapperScript, arguments: ["/bin/echo", "should-not-run"], environment: env)
+        let unavailable = try runProcess(
+            executable: wrapperScript,
+            arguments: ["--task", "验证非控制台拒绝", "--", "/bin/echo", "should-not-run"],
+            environment: env
+        )
         XCTAssertEqual(unavailable.status, 1)
         XCTAssertTrue(unavailable.stdout.isEmpty)
         XCTAssertTrue(unavailable.stderr.contains("ERR_NOT_ON_CONSOLE"))

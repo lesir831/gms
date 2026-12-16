@@ -93,7 +93,7 @@ Run `gms-cli` on an interactive terminal to open the console (`↑`/`↓` or `j`
 | Command | Purpose | Example |
 | --- | --- | --- |
 | `gms-cli status` | Show lock, sleep, window capture state, active tasks, and leases | `gms-cli status -format json` |
-| `gms-cli acquire` | Acquire a shared desktop lease for a task | `gms-cli acquire --task "Check Safari" --agent codex/1 --ttl 300 --make-virtual-main` |
+| `gms-cli acquire` | Acquire a shared desktop lease (`--task` required) | `gms-cli acquire --task "Verify Safari login state" --ttl 300 --make-virtual-main` |
 | `gms-cli heartbeat` | Renew an active lease | `gms-cli heartbeat --lease-id <ID> --ttl 300` |
 | `gms-cli move-window` | Move an app's windows onto the virtual display | `gms-cli move-window --app com.apple.finder --lease-id <ID>` |
 | `gms-cli screenshot` | Capture the virtual display to a PNG file | `gms-cli screenshot --out ./desktop.png --lease-id <ID>` |
@@ -117,12 +117,12 @@ Four optional Skill targets are supported independently (manageable via `gms.app
 | `claude` | Claude Code | `~/.claude/skills/remote-mac-gui` |
 | `agents` | Generic AI Assistants | `~/.agents/skills/remote-mac-gui` |
 
-For commands finishing within 5 minutes, use [with-mac-gui.sh](SkillBundle/remote-mac-gui/scripts/with-mac-gui.sh) bundled with the Skill. It acquires a lease, exports `MAC_GUI_LEASE_ID` to the child command, and releases the lease automatically on exit or termination signals:
+For commands finishing within 5 minutes, use [with-mac-gui.sh](SkillBundle/remote-mac-gui/scripts/with-mac-gui.sh) bundled with the Skill. It acquires a lease, automatically identifies the calling agent (`Claude Code`, `Codex`, `agy`, `Gemini CLI`, etc.), exports `MAC_GUI_LEASE_ID` to the child command, and releases the lease automatically on exit or termination signals:
 
 ```sh
 ./SkillBundle/remote-mac-gui/scripts/with-mac-gui.sh \
-  --task "Verify Safari window" --agent "browser-worker-1" -- \
-  gms-cli -format json screenshot --out /tmp/browser-worker-1.png
+  --task "Verify Safari export page and capture screenshot" -- \
+  gms-cli -format json screenshot --out /tmp/safari-check.png
 ```
 
 See [SkillBundle/remote-mac-gui/SKILL.md](SkillBundle/remote-mac-gui/SKILL.md) and the [Full Usage Guide](docs/USAGE.en.md) for detailed agent conventions.

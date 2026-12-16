@@ -310,8 +310,12 @@ public actor LeaseStateMachine: IPCRequestHandling {
             return .status(screenLocked: sessionState.isScreenLocked(),
                            sessionOnConsole: sessionState.isSessionOnConsole(), activeLease: nil)
         case .acquire:
-            let task = request.taskName.flatMap { IPCConstants.isValidTaskLabel($0) ? $0 : nil } ?? "-"
-            let agent = request.agentId.flatMap { IPCConstants.isValidTaskLabel($0) ? $0 : nil } ?? "-"
+            let normalizedTask = request.taskName.flatMap { AgentIdentity.normalizeTaskDescription($0) }
+            let normalizedAgent = request.agentId.flatMap {
+                IPCConstants.isValidTaskLabel($0) ? AgentIdentity.canonicalDisplayName(for: $0) : nil
+            }
+            let task = normalizedTask ?? "-"
+            let agent = normalizedAgent ?? "-"
             if let stoppingUntil, .now < stoppingUntil {
                 Self.logger.notice("acquire failed task=\(task, privacy: .public) agent=\(agent, privacy: .public) code=\(IPCErrorCode.invalidRequest.rawValue, privacy: .public)")
                 return .error(.invalidRequest, message: "服务正在维护，请稍后再试。")
@@ -358,8 +362,17 @@ public actor LeaseStateMachine: IPCRequestHandling {
         guard IPCConstants.isValidTTL(ttl) else {
             return DaemonError.invalidTTL(ttl).toIPCResponse()
         }
-        guard [request.taskName, request.agentId].compactMap({ $0 }).allSatisfy(IPCConstants.isValidTaskLabel) else {
+        if let rawTask = request.taskName, AgentIdentity.normalizeTaskDescription(rawTask) == nil {
             return DaemonError.invalidRequest("Invalid taskName or agentId").toIPCResponse()
+        }
+        if let rawAgent = request.agentId {
+            guard IPCConstants.isValidTaskLabel(rawAgent),
+                  !rawAgent.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
+                return DaemonError.invalidRequest("Invalid taskName or agentId").toIPCResponse()
+            }
+        }
+        if request.agentId != nil, request.taskName == nil {
+            return DaemonError.invalidRequest("Missing taskName: provide a concise one-line task description").toIPCResponse()
         }
 
         switch phase {
@@ -486,10 +499,12 @@ public actor LeaseStateMachine: IPCRequestHandling {
             guard activeLeases.count < Self.maxLeases else {
                 return DaemonError.invalidRequest("Too many active desktop tasks").toIPCResponse()
             }
+            let canonicalTask = request.taskName.flatMap { AgentIdentity.normalizeTaskDescription($0) }
+            let canonicalAgent = request.agentId.flatMap { AgentIdentity.canonicalDisplayName(for: $0) }
             lease = ActiveLeaseInfo(
                 leaseId: makeLeaseID(), acquiredAt: acquiredAt, expiresAt: deadline,
                 virtualDisplay: display, watchPid: watchPid, makeVirtualMain: main,
-                taskName: request.taskName, agentId: request.agentId
+                taskName: canonicalTask, agentId: canonicalAgent
             )
             activeLeases.append(lease)
             if let watchPid { attachProcessWatcher(pid: watchPid, leaseId: lease.leaseId) }

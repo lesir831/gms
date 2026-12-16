@@ -32,11 +32,11 @@ enum CommandHelp {
 
     private static let desktop: [Entry] = [
         Entry("status", "查看桌面、任务与智能体", example: "status -format json"),
-        Entry("acquire", "为一项任务申请共享桌面", "[选项]",
-              example: "acquire --task \"检查 Safari\" --agent codex/review",
+        Entry("acquire", "为一项任务申请共享桌面", "--task <简短描述> [选项]",
+              example: "acquire --task \"检查 Safari 登录状态\"",
               details: [
-                flag("--task <名称>", "任务名，默认读取 $MAC_GUI_TASK"),
-                flag("--agent <身份>", "读取 $MAC_GUI_AGENT 或识别会话"),
+                flag("--task <简短描述>", "必填；一句话说明本次任务目的（展示给机主），也可设 $GMS_TASK / $MAC_GUI_TASK"),
+                flag("--agent <智能体>", "可选；默认自动识别 Claude Code / Codex / agy 等，也可设 $GMS_AGENT / $MAC_GUI_AGENT"),
                 ttl,
                 flag("--watch-pid <PID>", "默认监控父进程，退出时释放任务"),
                 flag("--make-virtual-main", "创建虚拟屏时将它设为主屏")

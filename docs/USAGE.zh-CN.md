@@ -195,8 +195,8 @@ gms-cli status -format json
 
 | 选项 | 说明 | 默认值 |
 | --- | --- | --- |
-| `--task <名称>` | 任务名称（1–256 字节单行文本，不含控制字符与换行） | `$MAC_GUI_TASK`，否则为 `桌面任务（PID <watchPid>）` |
-| `--agent <身份>` | 智能体或调用者标识（1–256 字节单行文本，不含控制字符与换行） | `$MAC_GUI_AGENT`，否则自动识别环境变量中的会话 ID（见第 8 节），最终回退为 `<用户名>（PID <父进程号>）` |
+| `--task <简短描述>` | **必填**；用一句话说明本次要做什么（1–120 字、256 字节以内单行文本），将直接展示在控制中心给机主查看 | 读取 `$GMS_TASK` / `$MAC_GUI_TASK`；均未提供时拒绝申请（退出码 `2`） |
+| `--agent <智能体>` | 可选；规范智能体名称（如 `Claude Code`、`Codex`、`agy`），会自动归一化别名并剥离会话后缀 | 读取 `$GMS_AGENT` / `$MAC_GUI_AGENT`，否则自动从运行环境与父进程树识别（`Claude Code`、`Codex`、`agy`、`Gemini CLI`、`Cursor` 等），最终回退为 `SSH 终端` 或 `本地终端` |
 | `--ttl <秒>` | 租约有效期，允许范围 `5`–`1800` 秒 | `300` |
 | `--watch-pid <PID>` | 监控的目标进程号（正整数）；该进程退出时自动释放此租约 | 当前 CLI 的父进程号（`getppid()`） |
 | `--make-virtual-main` | 创建虚拟屏时将其设为主显示器（仅首位创建虚拟屏的任务生效，后续并发任务沿用同一布局） | 关闭（不设为主屏） |
@@ -205,8 +205,7 @@ gms-cli status -format json
 
 ```sh
 gms-cli -format json acquire \
-  --task "检查 Safari 页面" \
-  --agent "browser-worker-1" \
+  --task "检查 Safari 导出页面" \
   --watch-pid "$$" \
   --ttl 300 \
   --make-virtual-main
@@ -340,13 +339,12 @@ gms-cli doctor -format json
 
 ```sh
 ./SkillBundle/remote-mac-gui/scripts/with-mac-gui.sh \
-  --task "核对 Safari 窗口" \
-  --agent "browser-worker-7" -- \
-  gms-cli -format json screenshot --out /tmp/browser-worker-7.png
+  --task "核对 Safari 导出页面并截图" -- \
+  gms-cli -format json screenshot --out /tmp/safari-check.png
 ```
 
 脚本内部会：
-1. 以 `--ttl 300 --watch-pid "$$" --make-virtual-main` 调用 `gms-cli -format json acquire`。
+1. 校验 `--task`（或 `$GMS_TASK` / `$MAC_GUI_TASK`）非空，并以 `--ttl 300 --watch-pid "$$" --make-virtual-main` 调用 `gms-cli -format json acquire`（省略 `--agent` 时自动识别当前智能体）。
 2. 解析返回的 `leaseId` 并导出为环境变量 `MAC_GUI_LEASE_ID` 供子命令继承。
 3. 在命令正常结束或收到 `HUP` / `INT` / `TERM` 信号时自动终止子进程并释放对应租约。
 
@@ -355,10 +353,9 @@ gms-cli doctor -format json
 在持久 shell 或自动化驱动中自行管理租约生命周期：
 
 ```sh
-# 1. 申请租约（将 --watch-pid 指向覆盖整个任务生命周期的进程）
+# 1. 申请租约（--task 必填；--watch-pid 指向覆盖整个任务生命周期的进程）
 lease=$(gms-cli -format json acquire \
-  --task "检查 Finder" \
-  --agent "files-worker-2" \
+  --task "在 Finder 中检查导出目录" \
   --watch-pid "$$" \
   --ttl 300 \
   --make-virtual-main) || { printf '%s\n' "$lease" >&2; exit 1; }
@@ -367,7 +364,7 @@ lease_id=$(/usr/bin/plutil -extract leaseId raw -o - - <<<"$lease")
 
 # 2. 移动窗口并截图
 gms-cli -format json move-window --lease-id "$lease_id" --app com.apple.finder
-gms-cli -format json screenshot --lease-id "$lease_id" --out /tmp/files-worker-2.png
+gms-cli -format json screenshot --lease-id "$lease_id" --out /tmp/finder-check.png
 
 # 3. 到期前续期
 gms-cli -format json heartbeat --lease-id "$lease_id" --ttl 300
@@ -505,11 +502,13 @@ gms-cli -format json release --lease-id "$lease_id"
 | --- | --- | --- |
 | `GMS_SOCKET` | `gms-cli`、`GMSDaemon` | 自定义 Unix Socket 路径（优先级低于 `--socket`） |
 | `MAC_GUI_LEASE_ID` | `move-window`、`screenshot`、`with-mac-gui.sh` | 默认租约 ID；`with-mac-gui.sh` 会自动导出供子命令使用 |
-| `MAC_GUI_TASK` | `acquire`、`with-mac-gui.sh` | 默认任务名（优先级低于 `--task`） |
-| `MAC_GUI_AGENT` | `acquire`、`with-mac-gui.sh` | 默认智能体标识（优先级低于 `--agent`） |
-| `CODEX_THREAD_ID` / `CODEX_SESSION_ID` | `acquire` | 未指定 `--agent` 与 `MAC_GUI_AGENT` 时自动识别为 `Codex/<id>` |
-| `CLAUDE_CODE_SESSION_ID` | `acquire` | 同上，自动识别为 `Claude Code/<id>` |
-| `GEMINI_SESSION_ID` | `acquire` | 同上，自动识别为 `Gemini/<id>` |
+| `GMS_TASK` / `MAC_GUI_TASK` | `acquire`、`with-mac-gui.sh` | 任务描述（优先级低于 `--task`，未传 `--task` 时必填） |
+| `GMS_AGENT` / `MAC_GUI_AGENT` | `acquire`、`with-mac-gui.sh` | 显式智能体名称（优先级低于 `--agent`） |
+| `ANTIGRAVITY_*` / `AGY_*` | `acquire` | 未显式指定智能体时自动识别为 `agy` |
+| `CLAUDECODE` / `CLAUDE_CODE_*` | `acquire` | 未显式指定智能体时自动识别为 `Claude Code` |
+| `CODEX_THREAD_ID` / `CODEX_SESSION_ID` / `CODEX_SANDBOX` | `acquire` | 未显式指定智能体时自动识别为 `Codex` |
+| `GEMINI_CLI` / `GEMINI_SESSION_ID` | `acquire` | 未显式指定智能体时自动识别为 `Gemini CLI` |
+| `CURSOR_AGENT` / `CURSOR_TRACE_ID` | `acquire` | 未显式指定智能体时自动识别为 `Cursor` |
 | `NO_COLOR` | `gms-cli` | 只要设置了该变量即关闭 ANSI 颜色输出 |
 | `TERM` | `gms-cli` | 设为 `dumb` 时禁用 ANSI 控制序列与颜色 |
 

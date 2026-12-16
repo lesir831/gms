@@ -558,14 +558,16 @@ private struct OverviewTabView: View {
     private func leaseRow(_ lease: ActiveLeaseDTO) -> some View {
         let remaining = model.remainingText(for: lease.expiresAt)
         return HStack(alignment: .center, spacing: 12) {
-            VStack(alignment: .leading, spacing: 4) {
+            VStack(alignment: .leading, spacing: 5) {
                 HStack(spacing: 8) {
+                    AgentBadge(name: ControlCenterModel.formatDisplayAgentName(lease.agentId))
                     Text(ControlCenterModel.formatDisplayTaskName(lease.taskName))
                         .font(.system(size: 13, weight: .semibold))
+                        .lineLimit(1)
+                        .truncationMode(.tail)
                     StatusPill(text: remaining.text, tone: remaining.urgent ? .warning : .good, compact: true)
                 }
                 HStack(spacing: 12) {
-                    Label(ControlCenterModel.formatDisplayAgentName(lease.agentId), systemImage: "sparkles")
                     if let pid = lease.watchPid {
                         Label("进程 \(String(pid))", systemImage: "terminal")
                     }
@@ -1829,25 +1831,119 @@ private struct ServiceTabView: View {
 
 // MARK: - Reusable Polished Components
 
+private struct AgentBadge: View {
+    let name: String
+    @Environment(\.colorScheme) private var colorScheme
+
+    var body: some View {
+        HStack(spacing: 5) {
+            Circle()
+                .fill(dotColor)
+                .frame(width: 5.5, height: 5.5)
+            Text(name)
+                .font(.system(size: 11, weight: .semibold))
+                .foregroundStyle(textColor)
+                .lineLimit(1)
+        }
+        .fixedSize(horizontal: true, vertical: false)
+        .padding(.horizontal, 7.5)
+        .padding(.vertical, 2.5)
+        .background(
+            RoundedRectangle(cornerRadius: 5.5, style: .continuous)
+                .fill(backgroundColor)
+        )
+        .overlay(
+            RoundedRectangle(cornerRadius: 5.5, style: .continuous)
+                .strokeBorder(borderColor, lineWidth: 0.75)
+        )
+    }
+
+    private var isNeutral: Bool {
+        name == "本地终端" || name == "SSH 终端" || name == "未知来源"
+    }
+
+    private var baseTint: Color {
+        switch name {
+        case "Claude Code", "Claude":
+            Color(red: 0.90, green: 0.48, blue: 0.28)
+        case "Codex":
+            Color(red: 0.14, green: 0.72, blue: 0.56)
+        case "agy":
+            Color(red: 0.56, green: 0.45, blue: 0.98)
+        case "Gemini CLI":
+            Color(red: 0.26, green: 0.56, blue: 0.98)
+        case "Cursor":
+            Color(red: 0.20, green: 0.70, blue: 0.92)
+        case "Windsurf":
+            Color(red: 0.14, green: 0.72, blue: 0.74)
+        case "GitHub Copilot":
+            Color(red: 0.48, green: 0.56, blue: 0.94)
+        default:
+            Color.accentColor
+        }
+    }
+
+    private var dotColor: Color {
+        isNeutral ? Color.secondary.opacity(0.75) : textColor
+    }
+
+    private var textColor: Color {
+        guard !isNeutral else { return .secondary }
+        if colorScheme == .dark {
+            switch name {
+            case "Claude Code", "Claude": return Color(red: 1.0, green: 0.65, blue: 0.46)
+            case "Codex": return Color(red: 0.34, green: 0.88, blue: 0.72)
+            case "agy": return Color(red: 0.75, green: 0.68, blue: 1.0)
+            case "Gemini CLI": return Color(red: 0.48, green: 0.75, blue: 1.0)
+            case "Cursor": return Color(red: 0.42, green: 0.85, blue: 0.98)
+            case "Windsurf": return Color(red: 0.36, green: 0.88, blue: 0.88)
+            default: return Color(red: 0.55, green: 0.78, blue: 1.0)
+            }
+        } else {
+            switch name {
+            case "Claude Code", "Claude": return Color(red: 0.74, green: 0.32, blue: 0.12)
+            case "Codex": return Color(red: 0.06, green: 0.48, blue: 0.36)
+            case "agy": return Color(red: 0.36, green: 0.26, blue: 0.78)
+            case "Gemini CLI": return Color(red: 0.12, green: 0.38, blue: 0.82)
+            case "Cursor": return Color(red: 0.08, green: 0.46, blue: 0.68)
+            case "Windsurf": return Color(red: 0.06, green: 0.48, blue: 0.50)
+            default: return Color.accentColor
+            }
+        }
+    }
+
+    private var backgroundColor: Color {
+        if isNeutral {
+            return Color.primary.opacity(colorScheme == .dark ? 0.07 : 0.055)
+        }
+        return baseTint.opacity(colorScheme == .dark ? 0.16 : 0.11)
+    }
+
+    private var borderColor: Color {
+        if isNeutral {
+            return Color.primary.opacity(colorScheme == .dark ? 0.14 : 0.10)
+        }
+        return baseTint.opacity(colorScheme == .dark ? 0.32 : 0.24)
+    }
+}
+
 private struct AuditRecordRow: View {
     let record: LeaseAuditRecord
 
     var body: some View {
-        HStack(spacing: 10) {
+        HStack(spacing: 8) {
             Text(record.timeText)
                 .font(.system(size: 11, design: .monospaced))
                 .foregroundStyle(.secondary)
-                .frame(width: 40, alignment: .leading)
+                .frame(width: 38, alignment: .leading)
+
+            AgentBadge(name: record.agentId)
 
             Text(record.taskName)
                 .font(.system(size: 12, weight: .medium))
+                .foregroundStyle(.primary)
                 .lineLimit(1)
-
-            Text("· \(record.agentId)")
-                .font(.system(size: 11.5))
-                .foregroundStyle(.secondary)
-                .lineLimit(1)
-                .truncationMode(.middle)
+                .truncationMode(.tail)
 
             Spacer(minLength: 6)
 

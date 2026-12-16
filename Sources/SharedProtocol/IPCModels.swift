@@ -4,7 +4,7 @@ import Foundation
 // MARK: - Constants
 
 public enum IPCConstants {
-    public static let version = "1.0.0"
+    public static let version = "1.0.1"
     public static let bundleIdentifier = "net.lesir.gms"
     public static let keychainService = "net.lesir.gms"
     public static let launchAgentLabel = "net.lesir.gms"

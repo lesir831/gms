@@ -70,8 +70,9 @@ enum ChineseOutput {
         for (index, task) in leases.enumerated() {
             if index > 0 { page.gap() }
             let expiration = expiration(task.expiresAt, now: now).value
-            page.item(task.taskName ?? "未命名任务", detail: expiration, index: index + 1)
-            var fields = [Field("智能体", task.agentId ?? "身份未知")]
+            page.item(task.taskName ?? "未提供任务描述", detail: expiration, index: index + 1)
+            let displayAgent = AgentIdentity.canonicalDisplayName(for: task.agentId) ?? "未知来源"
+            var fields = [Field("智能体", displayAgent)]
             if let pid = task.watchPid { fields.append(Field("监控 PID", String(pid))) }
             page.fields(fields, paired: true, indent: 4)
             page.fields([Field("租约 ID", task.leaseId, .command)], indent: 4)
@@ -145,8 +146,10 @@ enum ChineseOutput {
         switch error.message {
         case "Too many active desktop tasks":
             return "共享桌面的活动任务已达上限。请等待已有任务释放租约，再提交本任务。"
+        case "Missing taskName: provide a concise one-line task description":
+            return "必须提供简短的任务描述（--task），用一句话向机主说明本次要做什么。"
         case "Invalid taskName or agentId":
-            return "任务名称和智能体身份须为 1 至 256 字节的单行文本，且不能包含控制字符。"
+            return "任务描述和智能体名称须为 1 至 256 字节的单行文本，且不能包含换行或控制字符。"
         case "Missing required parameter: leaseId":
             return "缺少租约 ID。请用 --lease-id 传入本任务申请桌面时取得的 ID。"
         case "Missing required parameter: app", "Application identifier must not be empty":

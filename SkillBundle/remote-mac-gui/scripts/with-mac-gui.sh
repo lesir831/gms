@@ -2,11 +2,11 @@
 set -euo pipefail
 
 usage() {
-  echo "用法：with-mac-gui.sh [--task 任务名] [--agent 智能体标识] [--] 命令 [参数…]" >&2
+  echo "用法：with-mac-gui.sh --task <简短任务描述> [--agent <智能体名>] [--] 命令 [参数…]" >&2
 }
 
-task="${MAC_GUI_TASK:-}"
-agent="${MAC_GUI_AGENT:-}"
+task="${GMS_TASK:-${MAC_GUI_TASK:-}}"
+agent="${GMS_AGENT:-${MAC_GUI_AGENT:-}}"
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --task|--agent)
@@ -20,8 +20,13 @@ while [[ $# -gt 0 ]]; do
 done
 [[ $# -gt 0 ]] || { usage; exit 2; }
 
+if [[ -z "${task//[[:space:]]/}" ]]; then
+  echo "错误：必须通过 --task <简短任务描述>（或 GMS_TASK / MAC_GUI_TASK）用一句话说明本次要做什么，将直接展示给机主查看。" >&2
+  usage
+  exit 2
+fi
+
 export PATH="$PATH:$HOME/.local/bin:/Applications/gms.app/Contents/MacOS"
-task="${task:-${1##*/}}"
 options=(--task "$task" --ttl 300 --watch-pid "$$" --make-virtual-main)
 if [[ -n "$agent" ]]; then options+=(--agent "$agent"); fi
 

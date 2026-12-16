@@ -193,8 +193,8 @@ Acquire a shared desktop lease. When idle, this wakes the display, unlocks the s
 
 | Option | Description | Default |
 | --- | --- | --- |
-| `--task <name>` | Task name (1–256 UTF-8 bytes, single-line, no control chars or newlines) | `$MAC_GUI_TASK`, else `桌面任务（PID <watchPid>）` |
-| `--agent <id>` | Agent or caller identifier (1–256 UTF-8 bytes, single-line, no control chars or newlines) | `$MAC_GUI_AGENT`, else auto-detected session ID (see [Section 8](#8-environment-variables)), else `<username>（PID <ppid>）` |
+| `--task <description>` | **Required**. Concise one-line task description shown to the Mac owner (1–120 chars, ≤256 UTF-8 bytes, no control chars or newlines) | Reads `$GMS_TASK` / `$MAC_GUI_TASK`; fails with exit `2` if omitted |
+| `--agent <name>` | Optional canonical agent name (e.g. `Claude Code`, `Codex`, `agy`); aliases and session suffixes are normalized automatically | Reads `$GMS_AGENT` / `$MAC_GUI_AGENT`, else auto-detected from environment & ancestor process tree (`Claude Code`, `Codex`, `agy`, `Gemini CLI`, `Cursor`, etc.), else `SSH 终端` / `本地终端` |
 | `--ttl <seconds>` | Lease TTL in seconds (`5`–`1800`) | `300` |
 | `--watch-pid <PID>` | Positive integer PID monitored via kqueue; lease auto-releases when this process exits | Parent PID (`getppid()`) |
 | `--make-virtual-main` | Make the virtual display the main display when creating it (effective for the first task; subsequent tasks inherit the layout) | Off |
@@ -203,8 +203,7 @@ Example:
 
 ```sh
 gms-cli -format json acquire \
-  --task "Verify Safari page" \
-  --agent "browser-worker-1" \
+  --task "Verify Safari export page" \
   --watch-pid "$$" \
   --ttl 300 \
   --make-virtual-main
@@ -342,22 +341,20 @@ Use the wrapper script [with-mac-gui.sh](../SkillBundle/remote-mac-gui/scripts/w
 
 ```sh
 ./SkillBundle/remote-mac-gui/scripts/with-mac-gui.sh \
-  --task "Verify Safari window" \
-  --agent "browser-worker-7" -- \
-  gms-cli -format json screenshot --out /tmp/browser-worker-7.png
+  --task "Verify Safari export page and capture screenshot" -- \
+  gms-cli -format json screenshot --out /tmp/safari-check.png
 ```
 
-The wrapper acquires a lease (`--ttl 300 --watch-pid "$$" --make-virtual-main`), exports `MAC_GUI_LEASE_ID` to the child process, and automatically releases the lease when the command exits or receives `HUP` / `INT` / `TERM`.
+The wrapper requires `--task` (or `$GMS_TASK` / `$MAC_GUI_TASK`), acquires a lease (`--ttl 300 --watch-pid "$$" --make-virtual-main`, auto-detecting the calling agent when `--agent` is omitted), exports `MAC_GUI_LEASE_ID` to the child process, and automatically releases the lease when the command exits or receives `HUP` / `INT` / `TERM`.
 
 ### 5.2 Long or Interactive Tasks
 
 Manage the lease explicitly in a persistent shell or orchestrator:
 
 ```sh
-# 1. Acquire a lease tied to a PID covering the task's lifetime
+# 1. Acquire a lease (--task required; --watch-pid covers the task's lifetime)
 lease=$(gms-cli -format json acquire \
-  --task "Inspect Finder" \
-  --agent "files-worker-2" \
+  --task "Inspect exported files in Finder" \
   --watch-pid "$$" \
   --ttl 300 \
   --make-virtual-main) || { printf '%s\n' "$lease" >&2; exit 1; }
@@ -366,7 +363,7 @@ lease_id=$(/usr/bin/plutil -extract leaseId raw -o - - <<<"$lease")
 
 # 2. Move windows and capture screenshots
 gms-cli -format json move-window --lease-id "$lease_id" --app com.apple.finder
-gms-cli -format json screenshot --lease-id "$lease_id" --out /tmp/files-worker-2.png
+gms-cli -format json screenshot --lease-id "$lease_id" --out /tmp/finder-check.png
 
 # 3. Renew before TTL expires
 gms-cli -format json heartbeat --lease-id "$lease_id" --ttl 300
@@ -504,11 +501,13 @@ With `-format json`, responses are single-line UTF-8 JSON with sorted keys, unes
 | --- | --- | --- |
 | `GMS_SOCKET` | `gms-cli`, `GMSDaemon` | Custom Unix socket path (overridden by `--socket`) |
 | `MAC_GUI_LEASE_ID` | `move-window`, `screenshot`, `with-mac-gui.sh` | Default lease ID; automatically exported by `with-mac-gui.sh` to child processes |
-| `MAC_GUI_TASK` | `acquire`, `with-mac-gui.sh` | Default task name (overridden by `--task`) |
-| `MAC_GUI_AGENT` | `acquire`, `with-mac-gui.sh` | Default agent ID (overridden by `--agent`) |
-| `CODEX_THREAD_ID` / `CODEX_SESSION_ID` | `acquire` | Auto-inferred as `Codex/<id>` when `--agent` and `MAC_GUI_AGENT` are unset |
-| `CLAUDE_CODE_SESSION_ID` | `acquire` | Auto-inferred as `Claude Code/<id>` when unset |
-| `GEMINI_SESSION_ID` | `acquire` | Auto-inferred as `Gemini/<id>` when unset |
+| `GMS_TASK` / `MAC_GUI_TASK` | `acquire`, `with-mac-gui.sh` | Task description (overridden by `--task`; required when `--task` is omitted) |
+| `GMS_AGENT` / `MAC_GUI_AGENT` | `acquire`, `with-mac-gui.sh` | Explicit agent name override (overridden by `--agent`) |
+| `ANTIGRAVITY_*` / `AGY_*` | `acquire` | Auto-identifies agent as `agy` when unset |
+| `CLAUDECODE` / `CLAUDE_CODE_*` | `acquire` | Auto-identifies agent as `Claude Code` when unset |
+| `CODEX_THREAD_ID` / `CODEX_SESSION_ID` / `CODEX_SANDBOX` | `acquire` | Auto-identifies agent as `Codex` when unset |
+| `GEMINI_CLI` / `GEMINI_SESSION_ID` | `acquire` | Auto-identifies agent as `Gemini CLI` when unset |
+| `CURSOR_AGENT` / `CURSOR_TRACE_ID` | `acquire` | Auto-identifies agent as `Cursor` when unset |
 | `NO_COLOR` | `gms-cli` | Disables ANSI colors whenever set |
 | `TERM` | `gms-cli` | Setting `TERM=dumb` disables ANSI escape sequences and colors |
 

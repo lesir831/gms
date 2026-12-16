@@ -716,7 +716,7 @@ final class ControlCenterModel: ObservableObject {
     ) -> LeaseAuditRecord {
         let displayTask = formatDisplayTaskName(rawTask)
         let displayAgent = formatDisplayAgentName(rawAgent)
-        let tooltip = "任务：\(rawTask == "-" ? "未命名" : rawTask) · 来源：\(rawAgent == "-" ? "未提供" : rawAgent)"
+        let tooltip = "智能体：\(displayAgent) · 任务：\(displayTask)"
         return LeaseAuditRecord(
             id: id,
             timestamp: timestamp,
@@ -729,19 +729,15 @@ final class ControlCenterModel: ObservableObject {
     }
 
     nonisolated static func formatDisplayTaskName(_ raw: String?) -> String {
-        guard let raw, !raw.isEmpty, raw != "-" else { return "未命名桌面任务" }
+        guard let raw, !raw.isEmpty, raw != "-" else { return "未提供任务描述" }
         if raw.hasPrefix("桌面任务（PID ") && raw.hasSuffix("）") {
-            return "未命名桌面任务"
+            return "未提供任务描述"
         }
         return raw
     }
 
     nonisolated static func formatDisplayAgentName(_ raw: String?) -> String {
-        guard let raw, !raw.isEmpty, raw != "-" else { return "未提供助手名称" }
-        if raw.contains("（PID ") && raw.hasSuffix("）") {
-            return "未提供助手名称"
-        }
-        return raw
+        AgentIdentity.canonicalDisplayName(for: raw) ?? "未知来源"
     }
 
     private nonisolated static func parseLogTimestamp(_ timestamp: String) -> Date? {

@@ -93,7 +93,7 @@ gms-cli uninstall                      # 交互确认后卸载应用、命令与
 | 命令 | 用途 | 常用示例 |
 | --- | --- | --- |
 | `gms-cli status` | 查看锁屏、休眠、窗口捕捉状态、活动任务与租约 | `gms-cli status -format json` |
-| `gms-cli acquire` | 为当前任务申请共享桌面租约 | `gms-cli acquire --task "检查 Safari" --agent codex/1 --ttl 300 --make-virtual-main` |
+| `gms-cli acquire` | 为当前任务申请共享桌面租约（`--task` 必填） | `gms-cli acquire --task "检查 Safari 登录状态" --ttl 300 --make-virtual-main` |
 | `gms-cli heartbeat` | 为指定租约续期 | `gms-cli heartbeat --lease-id <ID> --ttl 300` |
 | `gms-cli move-window` | 将指定应用窗口移至共享虚拟屏 | `gms-cli move-window --app com.apple.finder --lease-id <ID>` |
 | `gms-cli screenshot` | 截取共享虚拟屏并保存为 PNG | `gms-cli screenshot --out ./desktop.png --lease-id <ID>` |
@@ -117,12 +117,12 @@ gms-cli uninstall                      # 交互确认后卸载应用、命令与
 | `claude` | Claude Code | `~/.claude/skills/remote-mac-gui` |
 | `agents` | 其他通用 AI 助手 | `~/.agents/skills/remote-mac-gui` |
 
-对于 5 分钟内完成的短任务，可使用随 Skill 分发的 [with-mac-gui.sh](SkillBundle/remote-mac-gui/scripts/with-mac-gui.sh)，它会自动申请租约、向子进程注入 `MAC_GUI_LEASE_ID`，并在命令结束或收到中断信号时自动释放：
+对于 5 分钟内完成的短任务，可使用随 Skill 分发的 [with-mac-gui.sh](SkillBundle/remote-mac-gui/scripts/with-mac-gui.sh)，它会自动申请租约、自动识别当前智能体（`Claude Code` / `Codex` / `agy` / `Gemini CLI` 等）、向子进程注入 `MAC_GUI_LEASE_ID`，并在命令结束或收到中断信号时自动释放：
 
 ```sh
 ./SkillBundle/remote-mac-gui/scripts/with-mac-gui.sh \
-  --task "核对 Safari 窗口" --agent "browser-worker-1" -- \
-  gms-cli -format json screenshot --out /tmp/browser-worker-1.png
+  --task "核对 Safari 导出页面并截图" -- \
+  gms-cli -format json screenshot --out /tmp/safari-check.png
 ```
 
 具体智能体工作流与约定另见 [SkillBundle/remote-mac-gui/SKILL.md](SkillBundle/remote-mac-gui/SKILL.md) 及 [完整使用说明](docs/USAGE.zh-CN.md)。

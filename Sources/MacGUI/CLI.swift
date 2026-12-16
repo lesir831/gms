@@ -167,10 +167,28 @@ private enum CLIArgumentParser {
         case .status:
             request = .status()
         case .acquire:
-            let taskName = task ?? environment["MAC_GUI_TASK"] ?? "桌面任务（PID \(watchPID)）"
-            let agentId = agent ?? environment["MAC_GUI_AGENT"] ?? inferredAgent(environment, parentPID: parentPID)
-            guard IPCConstants.isValidTaskLabel(taskName), IPCConstants.isValidTaskLabel(agentId) else {
-                throw usageError("任务名称和智能体身份均须为 1 至 256 字节的单行文本，且不能包含控制字符。")
+            if let explicitAgent = agent {
+                guard IPCConstants.isValidTaskLabel(explicitAgent),
+                      AgentIdentity.canonicalDisplayName(for: explicitAgent) != nil else {
+                    throw usageError("智能体名称须为 1 至 256 字节的单行文本，且不能包含换行、控制字符或占位符。")
+                }
+            }
+            let rawTask = [task, environment["GMS_TASK"], environment["MAC_GUI_TASK"]]
+                .compactMap { $0 }
+                .first { !$0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
+            guard let rawTask else {
+                throw usageError("必须提供 --task <简短任务描述>（或设置 GMS_TASK / MAC_GUI_TASK）：用一句话说明本次要做什么，将直接展示给机主查看，例如 --task \"检查 Safari 登录状态\"。")
+            }
+            guard let taskName = AgentIdentity.normalizeTaskDescription(rawTask) else {
+                throw usageError("任务描述须为 1 至 \(AgentIdentity.maxTaskCharacters) 字（256 字节以内）的单行文本，且不能包含换行、控制字符或占位符。")
+            }
+            let agentId = AgentIdentity.resolveAgent(
+                explicit: agent,
+                environment: environment,
+                parentPID: parentPID
+            )
+            guard IPCConstants.isValidTaskLabel(agentId) else {
+                throw usageError("智能体名称须为 1 至 256 字节的单行文本，且不能包含换行或控制字符。")
             }
             request = .acquire(ttlSeconds: ttl, watchPid: watchPID, makeVirtualMain: makeVirtualMain,
                                taskName: taskName, agentId: agentId)
@@ -190,15 +208,6 @@ private enum CLIArgumentParser {
         }
         let socketPath = try resolveSocketPath(socketOverride, environment: environment)
         return .request(socketPath: socketPath, request: request)
-    }
-
-    private static func inferredAgent(_ environment: [String: String], parentPID: Int32) -> String {
-        let sessions = [("CODEX_THREAD_ID", "Codex"), ("CODEX_SESSION_ID", "Codex"),
-                        ("CLAUDE_CODE_SESSION_ID", "Claude Code"), ("GEMINI_SESSION_ID", "Gemini")]
-        for (key, name) in sessions {
-            if let id = environment[key], !id.isEmpty { return "\(name)/\(id)" }
-        }
-        return "\(NSUserName())（PID \(parentPID)）"
     }
 
     private static func usageError(_ message: String) -> CLIError {
