@@ -32,7 +32,7 @@
 
 ## 安装（推荐：通过应用安装包）
 
-1. 前往 **[GitHub Releases](https://github.com/lesir831/gms/releases/latest)** 下载最新签名并公证的 **`GMS-1.0.0-arm64.dmg`**。
+1. 前往 **[GitHub Releases](https://github.com/lesir831/gms/releases/latest)** 下载最新签名并公证的 **`GMS-1.0.2-arm64.dmg`**。
 2. 打开 DMG，将 **`gms.app`** 拖入 **`Applications`（应用程序）** 文件夹。
 3. 双击打开 **`/Applications/gms.app`** 启动控制中心。
 4. 如需在终端直接使用 `gms-cli` 命令，可执行一次包内安装命令建立 `~/.local/bin/gms-cli` 软链接并注册后台服务：

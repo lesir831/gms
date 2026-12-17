@@ -32,7 +32,7 @@ For full command flags, JSON schemas, multi-task workflows, privacy curtain beha
 
 ## Installation (Recommended: macOS App DMG)
 
-1. Download the signed & notarized **`GMS-1.0.0-arm64.dmg`** from **[GitHub Releases](https://github.com/lesir831/gms/releases/latest)**.
+1. Download the signed & notarized **`GMS-1.0.2-arm64.dmg`** from **[GitHub Releases](https://github.com/lesir831/gms/releases/latest)**.
 2. Open the DMG and drag **`gms.app`** into **`Applications`**.
 3. Double-click **`/Applications/gms.app`** to open the Control Center.
 4. To expose `gms-cli` on your shell path (`~/.local/bin/gms-cli`) and register the LaunchAgent from the bundle, you can optionally run:

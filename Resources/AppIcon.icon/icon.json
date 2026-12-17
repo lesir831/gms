@@ -2,79 +2,119 @@
   "features": [
     "refractivity"
   ],
-  "fill-specializations": [
-    {
-      "value": {
-        "linear-gradient": [
-          "extended-srgb:0.854902,0.980392,0.062745,1.000000",
-          "extended-srgb:0.639216,0.980392,0.098039,1.000000"
-        ]
-      }
-    },
-    {
-      "appearance": "dark",
-      "value": {
-        "linear-gradient": [
-          "extended-srgb:0.105882,0.223529,0.211765,1.000000",
-          "extended-srgb:0.027451,0.156863,0.149020,1.000000"
-        ]
-      }
-    }
-  ],
   "groups": [
     {
-      "name": "Command",
+      "name": "Virtual",
       "layers": [
         {
-          "name": "Prompt",
-          "image-name": "Prompt.svg",
-          "glass": false,
+          "name": "Chrome",
+          "image-name": "Chrome.svg",
           "fill-specializations": [
-            {
-              "appearance": "dark",
-              "value": {
-                "solid": "extended-srgb:0.815686,1.000000,0.282353,1.000000"
-              }
-            },
             {
               "appearance": "tinted",
               "value": {
-                "solid": "gray:0.015000,1.000000"
+                "solid": "gray:1.000000,1.000000"
               }
             }
-          ]
-        }
-      ],
-      "shadow": {
-        "kind": "neutral",
-        "opacity": 0
-      },
-      "translucency": {
-        "enabled": false,
-        "value": 0
-      },
-      "specular": false
-    },
-    {
-      "name": "Console",
-      "layers": [
+          ],
+          "glass": false
+        },
         {
-          "name": "Chassis",
-          "image-name": "Chassis.svg",
+          "name": "Front",
+          "image-name": "Front.svg",
           "fill-specializations": [
             {
               "appearance": "dark",
               "value": {
                 "linear-gradient": [
-                  "extended-srgb:0.929412,1.000000,0.458824,1.000000",
-                  "extended-srgb:0.666667,0.984314,0.176471,1.000000"
+                  "extended-srgb:0.352941,0.725490,1.000000,1.000000",
+                  "extended-srgb:0.541176,0.301961,1.000000,1.000000"
                 ]
               }
             },
             {
               "appearance": "tinted",
               "value": {
-                "solid": "gray:0.015000,1.000000"
+                "solid": "gray:0.820000,1.000000"
+              }
+            }
+          ],
+          "glass-specializations": [
+            {
+              "value": true
+            },
+            {
+              "appearance": "tinted",
+              "value": false
+            }
+          ]
+        }
+      ],
+      "shadow": {
+        "kind": "layer-color",
+        "opacity": 0.55
+      },
+      "translucency": {
+        "enabled": true,
+        "value": 0.22
+      },
+      "specular": true,
+      "refractivity": {
+        "enabled": true,
+        "strength": 0.14,
+        "depth": 0.12
+      }
+    },
+    {
+      "name": "Physical",
+      "layers": [
+        {
+          "name": "Back",
+          "image-name": "Back.svg",
+          "fill-specializations": [
+            {
+              "appearance": "dark",
+              "value": {
+                "linear-gradient": [
+                  "extended-srgb:0.384314,0.388235,0.431373,1.000000",
+                  "extended-srgb:0.188235,0.192157,0.227451,1.000000"
+                ]
+              }
+            },
+            {
+              "appearance": "tinted",
+              "value": {
+                "solid": "gray:0.250000,1.000000"
+              }
+            }
+          ],
+          "glass-specializations": [
+            {
+              "value": true
+            },
+            {
+              "appearance": "tinted",
+              "value": false
+            }
+          ]
+        },
+        {
+          "name": "Stand",
+          "image-name": "Stand.svg",
+          "fill-specializations": [
+            {
+              "appearance": "dark",
+              "value": {
+                "linear-gradient": [
+                  "extended-srgb:0.352941,0.356863,0.400000,1.000000",
+                  "extended-srgb:0.172549,0.176471,0.207843,1.000000"
+                ]
+              }
+            },
+            {
+              "appearance": "tinted",
+              "value": {
+                "solid": "gray:0.250000,1.000000"
               }
             }
           ],
@@ -91,57 +131,35 @@
       ],
       "shadow": {
         "kind": "neutral",
-        "opacity": 0.15
-      },
-      "translucency": {
-        "enabled": true,
-        "value": 0.018
-      },
-      "specular": false,
-      "refractivity": {
-        "enabled": true,
-        "depth": 0.105,
-        "strength": 0.14
-      }
-    },
-    {
-      "name": "Lime",
-      "layers": [
-        {
-          "name": "Citron",
-          "image-name": "Citron.svg",
-          "glass": false,
-          "fill-specializations": [
-            {
-              "appearance": "dark",
-              "value": {
-                "linear-gradient": [
-                  "extended-srgb:0.078431,0.239216,0.200000,1.000000",
-                  "extended-srgb:0.027451,0.121569,0.098039,1.000000"
-                ]
-              }
-            },
-            {
-              "appearance": "tinted",
-              "value": {
-                "solid": "gray:0.860000,1.000000"
-              }
-            }
-          ]
-        }
-      ],
-      "shadow": {
-        "kind": "neutral",
-        "opacity": 0
+        "opacity": 0.28
       },
       "translucency": {
         "enabled": false,
         "value": 0
       },
-      "specular": false
+      "specular": true
     }
   ],
   "supported-platforms": {
     "squares": "shared"
-  }
+  },
+  "fill-specializations": [
+    {
+      "value": {
+        "linear-gradient": [
+          "extended-srgb:0.984314,0.988235,0.996078,1.000000",
+          "extended-srgb:0.854902,0.874510,0.913725,1.000000"
+        ]
+      }
+    },
+    {
+      "appearance": "dark",
+      "value": {
+        "linear-gradient": [
+          "extended-srgb:0.141176,0.149020,0.176471,1.000000",
+          "extended-srgb:0.050980,0.054902,0.066667,1.000000"
+        ]
+      }
+    }
+  ]
 }
